@@ -106,7 +106,15 @@ if a column only has a few enum values in dbgen, pick from the same values with 
 
 ### 2.4 Command-line flags
 
-Just one: `-config <path>`, default `config.json`.
+- `-config <path>`: the config file, default `config.json`.
+- `-stats <interval>`: off by default. With `-stats 1s`, prints one line per interval to stdout and a whole-run line at exit (after Ctrl-C / SIGTERM):
+
+  ```text
+  STAT 11:57:38 n=80 tps=80.0 mean_ms=2.34 p50_ms=1.56 p99_ms=14.38 p999_ms=14.38 max_ms=16.43 errors=0
+  SUMMARY n=308 tps=79.1 mean_ms=2.93 p50_ms=3.13 p99_ms=7.83 p999_ms=14.38 max_ms=16.43 errors=0
+  ```
+
+  `n` / `tps` count sessions (one loop iteration of a worker; one transaction when `use_transaction` is true), and the latencies are per session, measured on the client. `errors` counts the `ERROR` log lines the workers write. Use it to see whether latency or errors change while you run an operation (scale-out, rolling restart, DDL…) under load.
 
 ---
 
