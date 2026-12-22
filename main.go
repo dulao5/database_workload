@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database_workload/config"
+	"database_workload/stats"
 	"database_workload/worker"
 	"flag"
 	"log"
@@ -14,7 +15,12 @@ import (
 
 func main() {
 	configPath := flag.String("config", "config.json", "Path to the configuration file")
+	statsInterval := flag.Duration("stats", 0, "If > 0, print a STAT line (sessions/s, latency percentiles, errors) every interval, e.g. -stats 1s, and a SUMMARY line at exit")
 	flag.Parse()
+	if *statsInterval > 0 {
+		log.SetOutput(stats.ErrorCountingWriter(os.Stderr))
+		stats.Start(stats.Stdout, *statsInterval)
+	}
 
 	cfg, err := config.LoadConfig(*configPath)
 	if err != nil {
@@ -46,5 +52,6 @@ func main() {
 	cancel()
 
 	wg.Wait()
+	stats.Summary(stats.Stdout)
 	log.Println("All workers have stopped. Exiting.")
 }

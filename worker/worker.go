@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"database_workload/config"
 	"database_workload/generator"
+	"database_workload/stats"
 
 	"fmt"
 	"log"
@@ -305,7 +306,11 @@ func (w *Worker) Run(ctx context.Context) {
 			log.Printf("Worker %d stopping", w.id)
 			return
 		default:
+			t0 := time.Now()
 			w.runSession(ctx)
+			if ctx.Err() == nil { // skip the session cut short by shutdown
+				stats.Record(time.Since(t0))
+			}
 			if rateLimiter != nil {
 				<-rateLimiter.C
 			}
